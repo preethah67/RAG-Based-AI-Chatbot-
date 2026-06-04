@@ -258,7 +258,7 @@
       <span class="app-name">RAG Chatbot</span>
       <span class="app-tag">· Retrieval-Augmented Generation</span>
     </div>
-    <div class="badge"><div class="dot"></div> Gemini 1.5 Flash</div>
+    <div class="badge"><div class="dot"></div> Gemini 2.0 Flash</div>
     <div class="built-by">Built by <span>Preetha H</span></div>
   </div>
 
@@ -297,7 +297,7 @@
             <span class="rag-step">4 docs loaded</span>
           </div>
           <div class="bubble bot-bubble">
-            Hello! I'm a <strong>RAG-powered chatbot</strong> built using Gemini 1.5 Flash.<br><br>
+            Hello! I'm a <strong>RAG-powered chatbot</strong> built using Gemini 2.0 Flash.<br><br>
             How I work: when you ask something, I <em>retrieve</em> the most relevant documents from my knowledge base, then pass them as context to the LLM — that's Retrieval-Augmented Generation.<br><br>
             Try asking: <em>"What is RAG?"</em> or <em>"What does GeakMinds do?"</em>
           </div>
@@ -334,7 +334,7 @@ let apiKey = '';
 let kb = [
   { title: "What is RAG?", content: "Retrieval-Augmented Generation (RAG) is an AI architecture that combines a retrieval system with a large language model. Instead of relying solely on the model's training data, RAG fetches relevant documents from a knowledge base and injects them into the prompt as context. This grounds the model's responses in real, up-to-date information and reduces hallucinations significantly." },
   { title: "GeakMinds AI Role", content: "GeakMinds is hiring Freshers AI Engineers with knowledge of NLP, LLMs, RAG pipelines, and AI Agents. The role involves developing chatbots, conversational interfaces, and knowledge-based AI systems using Python and modern machine learning frameworks. Internship experience in AI/ML is mandatory." },
-  { title: "Gemini API", content: "Google Gemini API provides free access to powerful language models like gemini-1.5-flash. It can be accessed via Google AI Studio at aistudio.google.com. The API supports text generation, multimodal input, and tool use. It is ideal for building chatbots, summarizers, and RAG systems." },
+  { title: "Gemini API", content: "Google Gemini API provides free access to powerful language models like gemini-2.0-flash. It can be accessed via Google AI Studio at aistudio.google.com. The API supports text generation, multimodal input, and tool use. It is ideal for building chatbots, summarizers, and RAG systems." },
   { title: "LLM & NLP Concepts", content: "Large Language Models (LLMs) are transformer-based neural networks trained on large text corpora. Key NLP tasks include text classification, named entity recognition, question answering, and summarization. Techniques like prompt engineering, fine-tuning, and RAG are used to customize LLMs for specific applications." },
 ];
 
@@ -468,13 +468,23 @@ Answer based on the retrieved context above. Be accurate and concise. If context
 Answer:`;
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
     const data = await res.json();
-    const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response from Gemini. Check your API key.';
+
+    console.log('Gemini API Response:', data);
+
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Gemini API request failed');
+    }
+
+    const answer =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      'Gemini returned an empty response.';
+
     document.getElementById('thinking-msg')?.remove();
     setPipeActive(5);
     appendMsg('bot', answer.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>'), retrieved);
